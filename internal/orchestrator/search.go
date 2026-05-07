@@ -3,30 +3,32 @@ package orchestrator
 import (
 	"api-gateway/internal/cache"
 	"api-gateway/internal/client"
-	"api-gateway/internal/config"
+	"api-gateway/internal/logger"
 	"api-gateway/internal/model"
 	"api-gateway/internal/types"
 	"api-gateway/internal/utils"
 	"context"
 	"fmt"
-	"time"
+
+	"go.uber.org/zap"
 )
 
 type SearchOrchestrator struct {
-	dynamic *client.DynamicClient
-	db      *client.DBClient
-	cache   cache.Cache
+	db    *client.DBClient
+	cache cache.Cache
 }
 
-func NewSearchOrchestrator(cfg config.Config) *SearchOrchestrator {
+func NewSearchOrchestrator(db *client.DBClient, cache cache.Cache) *SearchOrchestrator {
 	return &SearchOrchestrator{
-		dynamic: client.NewDynamicClient(cfg),
-		db:      client.NewDBClient(cfg),
-		cache:   cache.NewRedisCache(cfg),
+		db:    db,
+		cache: cache,
 	}
 }
 
-func (o *SearchOrchestrator) Search(ctx context.Context, items []types.Item) ([]model.Offer, bool) {
+func (o *SearchOrchestrator) Search(ctx context.Context, items []types.Item) ([]model.Offer, []types.Item, bool) {
+	logger.L.Info("Orchestrator search started",
+		zap.Any("item_count", len(items)),
+	)
 	keys := utils.BuildCacheKey(items)
 	fmt.Println(keys)
 
@@ -41,46 +43,41 @@ func (o *SearchOrchestrator) Search(ctx context.Context, items []types.Item) ([]
 
 		found, err := o.cache.Get(key, &cached)
 		if err == nil && found && len(cached) > 0 {
+			logger.L.Info("Items found in cash",
+				zap.Any("row", found),
+			)
 			result = append(result, cached...)
 		} else {
 			missedItems = append(missedItems, items[i])
+			logger.L.Info("Items not found in cash",
+				zap.Any("row", missedItems),
+			)
 		}
 	}
 
 	if len(missedItems) == 0 {
-		return result, false
+		return result, nil, false
 	}
+
+	logger.L.Info("Calling db service",
+		zap.Any("items row", missedItems),
+		zap.Any("items count", len(missedItems)),
+	)
 
 	dbRes, dbErr := o.db.Search(ctx, missedItems)
 	if dbErr != nil {
 		partial = true
+		logger.L.Error("Failed getting response from pricelist`s database",
+			zap.Error(dbErr),
+		)
 	} else {
 		result = append(result, dbRes...)
 	}
 
-	go func(items []types.Item) {
-		ctxDyn, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
+	logger.L.Info("Response from database-pricelists service",
+		zap.Any("response db row", dbRes),
+		zap.Any("response db count", len(dbRes)),
+	)
 
-		dynamicRes, err := o.dynamic.Search(ctxDyn, items)
-		if err != nil {
-			return
-		}
-
-		grouped := make(map[string][]model.Offer)
-
-		for _, offer := range dynamicRes {
-			grouped[offer.RequestedMPN] = append(grouped[offer.RequestedMPN], offer)
-		}
-
-		for _, item := range items {
-			key := utils.BuildCacheKey([]types.Item{item})[0]
-
-			if offers, ok := grouped[item.MPN]; ok {
-				_ = o.cache.Set(key, offers, 10*time.Minute)
-			}
-		}
-	}(missedItems)
-
-	return result, partial
+	return result, missedItems, partial
 }

@@ -1,7 +1,6 @@
 package cache
 
 import (
-	"api-gateway/internal/config"
 	"context"
 	"encoding/json"
 	"time"
@@ -13,12 +12,8 @@ type RedisCache struct {
 	client *redis.Client
 }
 
-func NewRedisCache(cfg config.Config) *RedisCache {
-	rdb := redis.NewClient(&redis.Options{
-		Addr: cfg.RedisServer,
-	})
-
-	return &RedisCache{client: rdb}
+func NewRedisCache(client *redis.Client) *RedisCache {
+	return &RedisCache{client: client}
 }
 
 func (r *RedisCache) Get(key string, dest interface{}) (bool, error) {

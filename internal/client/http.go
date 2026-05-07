@@ -1,11 +1,14 @@
 package client
 
 import (
+	"api-gateway/internal/logger"
 	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
 	"time"
+
+	"go.uber.org/zap"
 )
 
 type Client struct {
@@ -21,11 +24,18 @@ func NewClient(timeout time.Duration) *Client {
 func (c *Client) Post(ctx context.Context, url string, body interface{}, out interface{}) error {
 	b, _ := json.Marshal(body)
 
+	logger.L.Info("Request body",
+		zap.String("row", string(b)),
+	)
+
 	req, _ := http.NewRequestWithContext(ctx, "POST", url, bytes.NewBuffer(b))
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.http.Do(req)
 	if err != nil {
+		logger.L.Error("Failed sending request",
+			zap.Error(err),
+		)
 		return err
 	}
 	defer resp.Body.Close()

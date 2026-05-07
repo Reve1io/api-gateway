@@ -1,0 +1,122 @@
+package job
+
+import (
+	"api-gateway/internal/cache"
+	"api-gateway/internal/client"
+	"api-gateway/internal/logger"
+	"api-gateway/internal/model"
+	"api-gateway/internal/types"
+	"api-gateway/internal/utils"
+	"context"
+	"log"
+	"time"
+
+	"go.uber.org/zap"
+)
+
+type Worker struct {
+	queue   *Queue
+	repo    *Repository
+	dynamic *client.DynamicClient
+	cache   cache.Cache
+}
+
+func NewWorker(
+	queue *Queue,
+	repo *Repository,
+	dynamic *client.DynamicClient,
+	cache cache.Cache,
+) *Worker {
+	return &Worker{
+		queue:   queue,
+		repo:    repo,
+		dynamic: dynamic,
+		cache:   cache,
+	}
+}
+
+func (w *Worker) Start() {
+	for {
+		jobID, err := w.queue.Pop()
+		if err != nil {
+			continue
+		}
+
+		go w.process(jobID)
+	}
+}
+
+func (w *Worker) process(jobID string) {
+	job, err := w.repo.Get(jobID)
+	if err != nil {
+		return
+	}
+
+	logger.L.Info("worker picked job",
+		zap.Any("job_id", jobID),
+	)
+
+	job.Status = StatusProcessing
+
+	_ = w.repo.Save(job)
+
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		30*time.Second,
+	)
+	defer cancel()
+
+	logger.L.Info("calling dynamic service",
+		zap.Any("job_id", job.ID),
+		zap.Any("items_count", len(job.Items)),
+	)
+
+	res, err := w.dynamic.Search(ctx, job.Items)
+
+	if err != nil {
+		job.Status = StatusPartial
+		job.Errors = append(job.Errors, err.Error())
+
+		_ = w.repo.Save(job)
+
+		logger.L.Error("Failed getting response from dynamic-pricelists-ru service",
+			zap.Any("row", res),
+		)
+		return
+	}
+
+	logger.L.Info("Response from dynamic-pricelists-ru service",
+		zap.Any("row", res),
+	)
+
+	job.Data = append(job.Data, res...)
+
+	job.Status = StatusCompleted
+	job.Partial = false
+
+	err = w.repo.Save(job)
+	if err != nil {
+		log.Println(err)
+	}
+
+	grouped := make(map[string][]model.Offer)
+
+	for _, offer := range res {
+		grouped[offer.RequestedMPN] =
+			append(grouped[offer.RequestedMPN], offer)
+	}
+
+	for _, item := range job.Items {
+		key := utils.BuildCacheKey(
+			[]types.Item{item},
+		)[0]
+
+		if offers, ok := grouped[item.MPN]; ok {
+			_ = w.cache.Set(
+				key,
+				offers,
+				30*time.Minute,
+			)
+		}
+	}
+}
