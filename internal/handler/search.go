@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"api-gateway/internal/client"
 	"api-gateway/internal/job"
 	"api-gateway/internal/logger"
 	"api-gateway/internal/orchestrator"
@@ -14,14 +15,16 @@ import (
 )
 
 type Handler struct {
-	orch *orchestrator.SearchOrchestrator
-	jobs *job.Service
+	orch   *orchestrator.SearchOrchestrator
+	jobs   *job.Service
+	upload *client.UploadClient
 }
 
-func NewHandler(orch *orchestrator.SearchOrchestrator, jobs *job.Service) *Handler {
+func NewHandler(orch *orchestrator.SearchOrchestrator, jobs *job.Service, upload *client.UploadClient) *Handler {
 	return &Handler{
-		orch: orch,
-		jobs: jobs,
+		orch:   orch,
+		jobs:   jobs,
+		upload: upload,
 	}
 }
 

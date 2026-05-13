@@ -1,6 +1,7 @@
 package main
 
 import (
+	"api-gateway/internal/auth"
 	"api-gateway/internal/cache"
 	"api-gateway/internal/client"
 	"api-gateway/internal/config"
@@ -9,6 +10,7 @@ import (
 	"api-gateway/internal/job"
 	"api-gateway/internal/logger"
 	"api-gateway/internal/orchestrator"
+	"api-gateway/internal/utils"
 	"fmt"
 
 	"github.com/gin-gonic/gin"
@@ -33,6 +35,7 @@ func main() {
 	redisCache := cache.NewRedisCache(rdb)
 	dbclient := client.NewDBClient(cfg)
 	dynamicClient := client.NewDynamicClient(cfg)
+	uploadClient := client.NewUploadClient(cfg)
 
 	orch := orchestrator.NewSearchOrchestrator(dbclient, redisCache)
 
@@ -49,12 +52,19 @@ func main() {
 
 	go worker.Start()
 
-	h := handler.NewHandler(orch, jobService)
+	h := handler.NewHandler(orch, jobService, uploadClient)
 
 	r := gin.Default()
 
-	r.POST("/api/v1/search/part", h.SearchPart)
-	r.GET("/api/v1/search/:id", h.GetJob)
+	utils.ShowManagerToken(cfg)
+	utils.ShowAdminToken(cfg)
+
+	r.Use(auth.JWT(cfg.JWTSecret))
+
+	r.POST("/api/v1/search/part", auth.RequireRoles("manager"), h.SearchPart)
+	r.GET("/api/v1/search/:id", auth.RequireRoles("manager"), h.GetJob)
+
+	r.POST("/api/v1/upload", auth.RequireRoles("admin"), h.Upload)
 
 	logger.L.Info("Server starting",
 		zap.String("port", cfg.ServerPort),

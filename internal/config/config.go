@@ -6,18 +6,22 @@ import (
 )
 
 type Config struct {
-	ServerPort  string
-	DynamicURL  string
-	Pricelists  string
-	RedisServer string
+	ServerPort        string
+	JWTSecret         string
+	DynamicURL        string
+	DynamicForeignURL string
+	Pricelists        string
+	RedisServer       string
 }
 
 func LoadConfig() Config {
 	cfg := Config{
-		ServerPort:  getEnv("PORT", "5006"),
-		DynamicURL:  getEnv("DYNAMIC_RU", ""),
-		Pricelists:  getEnv("PRICELISTS_DB", ""),
-		RedisServer: getEnv("REDIS_SERVER", "127.0.0.1:6379"),
+		ServerPort:        getEnv("PORT", "5006"),
+		JWTSecret:         getEnv("JWTSecret", ""),
+		DynamicURL:        getEnv("DYNAMIC_RU", ""),
+		DynamicForeignURL: getEnv("DYNAMIC_EN", ""),
+		Pricelists:        getEnv("PRICELISTS_DB", ""),
+		RedisServer:       getEnv("REDIS_SERVER", "127.0.0.1:6379"),
 	}
 
 	return cfg
