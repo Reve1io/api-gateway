@@ -1,17 +1,17 @@
 package main
 
 import (
-	"api-gateway/internal/auth"
-	"api-gateway/internal/cache"
-	"api-gateway/internal/client"
-	"api-gateway/internal/config"
-	"api-gateway/internal/handler"
-	"api-gateway/internal/infra"
-	"api-gateway/internal/job"
-	"api-gateway/internal/logger"
-	"api-gateway/internal/orchestrator"
-	"api-gateway/internal/utils"
 	"fmt"
+	"pricehub-api-gateway/internal/auth"
+	"pricehub-api-gateway/internal/cache"
+	"pricehub-api-gateway/internal/client"
+	"pricehub-api-gateway/internal/config"
+	"pricehub-api-gateway/internal/handler"
+	"pricehub-api-gateway/internal/infra"
+	"pricehub-api-gateway/internal/job"
+	"pricehub-api-gateway/internal/logger"
+	"pricehub-api-gateway/internal/orchestrator"
+	"pricehub-api-gateway/internal/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -61,7 +61,7 @@ func main() {
 
 	r.Use(auth.JWT(cfg.JWTSecret))
 
-	r.POST("/api/v1/search/part", auth.RequireRoles("manager"), h.SearchPart)
+	r.POST("/api/v1/search/part", auth.RequireRoles("manager", "admin"), h.SearchPart)
 	r.GET("/api/v1/search/:id", auth.RequireRoles("manager"), h.GetJob)
 
 	r.POST("/api/v1/upload", auth.RequireRoles("admin"), h.Upload)

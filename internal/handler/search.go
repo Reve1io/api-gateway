@@ -1,12 +1,12 @@
 package handler
 
 import (
-	"api-gateway/internal/client"
-	"api-gateway/internal/job"
-	"api-gateway/internal/logger"
-	"api-gateway/internal/orchestrator"
-	"api-gateway/internal/types"
 	"net/http"
+	"pricehub-api-gateway/internal/client"
+	"pricehub-api-gateway/internal/job"
+	"pricehub-api-gateway/internal/logger"
+	"pricehub-api-gateway/internal/orchestrator"
+	"pricehub-api-gateway/internal/types"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"

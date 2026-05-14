@@ -1,8 +1,8 @@
 package client
 
 import (
-	"api-gateway/internal/config"
 	"context"
+	"pricehub-api-gateway/internal/config"
 	"time"
 )
 

@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"api-gateway/internal/types"
+	"pricehub-api-gateway/internal/types"
 	"strconv"
 )
 

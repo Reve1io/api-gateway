@@ -1,7 +1,7 @@
 package infra
 
 import (
-	"api-gateway/internal/config"
+	"pricehub-api-gateway/internal/config"
 
 	"github.com/redis/go-redis/v9"
 )

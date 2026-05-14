@@ -1,14 +1,14 @@
 package job
 
 import (
-	"api-gateway/internal/cache"
-	"api-gateway/internal/client"
-	"api-gateway/internal/logger"
-	"api-gateway/internal/model"
-	"api-gateway/internal/types"
-	"api-gateway/internal/utils"
 	"context"
 	"log"
+	"pricehub-api-gateway/internal/cache"
+	"pricehub-api-gateway/internal/client"
+	"pricehub-api-gateway/internal/logger"
+	"pricehub-api-gateway/internal/model"
+	"pricehub-api-gateway/internal/types"
+	"pricehub-api-gateway/internal/utils"
 	"time"
 
 	"go.uber.org/zap"

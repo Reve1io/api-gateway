@@ -1,10 +1,10 @@
 package utils
 
 import (
-	"api-gateway/internal/types"
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
+	"pricehub-api-gateway/internal/types"
 )
 
 func BuildCacheKey(items []types.Item) []string {

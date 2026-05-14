@@ -1,9 +1,9 @@
 package job
 
 import (
-	"api-gateway/internal/logger"
-	"api-gateway/internal/model"
-	"api-gateway/internal/types"
+	"pricehub-api-gateway/internal/logger"
+	"pricehub-api-gateway/internal/model"
+	"pricehub-api-gateway/internal/types"
 	"time"
 
 	"github.com/google/uuid"

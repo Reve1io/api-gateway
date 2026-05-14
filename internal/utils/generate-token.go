@@ -1,9 +1,9 @@
 package utils
 
 import (
-	"api-gateway/internal/auth"
-	"api-gateway/internal/config"
 	"fmt"
+	"pricehub-api-gateway/internal/auth"
+	"pricehub-api-gateway/internal/config"
 )
 
 func ShowManagerToken(cfg config.Config) {

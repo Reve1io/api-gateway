@@ -1,11 +1,11 @@
 package client
 
 import (
-	"api-gateway/internal/logger"
 	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
+	"pricehub-api-gateway/internal/logger"
 	"time"
 
 	"go.uber.org/zap"

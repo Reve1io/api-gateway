@@ -1,11 +1,11 @@
 package client
 
 import (
-	"api-gateway/internal/config"
-	"api-gateway/internal/model"
-	"api-gateway/internal/types"
-	"api-gateway/internal/utils"
 	"context"
+	"pricehub-api-gateway/internal/config"
+	"pricehub-api-gateway/internal/model"
+	"pricehub-api-gateway/internal/types"
+	"pricehub-api-gateway/internal/utils"
 	"time"
 )
 

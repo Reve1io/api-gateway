@@ -1,8 +1,8 @@
 package job
 
 import (
-	"api-gateway/internal/model"
-	"api-gateway/internal/types"
+	"pricehub-api-gateway/internal/model"
+	"pricehub-api-gateway/internal/types"
 	"time"
 )
 
