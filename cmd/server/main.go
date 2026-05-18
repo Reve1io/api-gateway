@@ -13,10 +13,28 @@ import (
 	"pricehub-api-gateway/internal/orchestrator"
 	"pricehub-api-gateway/internal/utils"
 
+	_ "pricehub-api-gateway/docs"
+
+	swaggerFiles "github.com/swaggo/files"
+
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	ginSwagger "github.com/swaggo/gin-swagger"
 	"go.uber.org/zap"
 )
+
+// @title           Swagger API Pricehub Gateway
+// @version         1.0
+// @description     This service represents: a single entry point for the system to discover components, a service request orchestrator, an authorization level and access policy, an aggregator and response normalizer.
+// @termsOfService  http://swagger.io
+
+// @host      localhost:5006
+// @BasePath  /api/v1
+
+// @securityDefinitions.apikey ApiKeyAuth
+// @in                         header
+// @name                       Authorization
+// @description                Введите JWT-токен в формате: Bearer <ваш_токен>
 
 func main() {
 	if err := logger.Init("logs"); err != nil {
@@ -58,6 +76,8 @@ func main() {
 
 	utils.ShowManagerToken(cfg)
 	utils.ShowAdminToken(cfg)
+
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	r.Use(auth.JWT(cfg.JWTSecret))
 

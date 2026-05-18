@@ -40,4 +40,5 @@ jobs:
           script: |
             mv /tmp/app /opt/pricehub-api-gateway/app
             chmod +x /opt/pricehub-api-gateway/app
+            sudo systemctl restart pricehub-api-gateway.service
 

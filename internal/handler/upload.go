@@ -6,6 +6,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Upload godoc
+// @Summary      Проксирование загрузки данных
+// @Description  Принимает произвольный JSON-пакет, передает его во внешний сервис загрузки и возвращает полученный оттуда ответ.
+// @Tags         upload
+// @Accept       json
+// @Produce      json
+// @Security     ApiKeyAuth
+// @Param        payload  body      object  true  "Любой валидный JSON-объект для загрузки"
+// @Success      200      {object}  object        "Успешный ответ от внешнего сервиса"
+// @Failure      400      {object}  map[string]string "Неверный формат исходного JSON"
+// @Failure      502      {object}  map[string]string "Ошибка шлюза (внешний сервис вернул ошибку)"
+// @Router       /api/v1/upload [post]
 func (h *Handler) Upload(c *gin.Context) {
 
 	var payload interface{}

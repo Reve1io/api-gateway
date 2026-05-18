@@ -28,6 +28,18 @@ func NewHandler(orch *orchestrator.SearchOrchestrator, jobs *job.Service, upload
 	}
 }
 
+// SearchPart godoc
+// @Summary      Поиск запчастей по списку
+// @Description  Принимает список позиций для поиска, возвращает найденные предложения и ID фоновой задачи, если часть позиций ушла в доработку.
+// @Tags         search
+// @Accept       json
+// @Produce      json
+// @Security     ApiKeyAuth
+// @Param        request  body      object{items=[]types.Item}  true  "Список элементов для поиска"
+// @Success      200      {object}  object{meta=object{job_id=string,status=string,request_id=string,partial=bool},data=[]model.Offer} "Успешный ответ со списком офферов"
+// @Failure      400      {object}  map[string]string "Неверный формат JSON запроса"
+// @Failure      500      {object}  map[string]string "Внутренняя ошибка при создании задачи"
+// @Router       /api/v1/search/part [post]
 func (h *Handler) SearchPart(c *gin.Context) {
 	var req struct {
 		Items []types.Item `json:"items"`
@@ -82,6 +94,17 @@ func (h *Handler) SearchPart(c *gin.Context) {
 	)
 }
 
+// GetJob godoc
+// @Summary      Получить статус и данные фоновой задачи поиска
+// @Description  Возвращает текущее состояние фоновой задачи, собранные офферы и возникшие ошибки по её ID.
+// @Tags         search
+// @Accept       json
+// @Produce      json
+// @Security     ApiKeyAuth
+// @Param        id   path      string  true  "ID фоновой задачи (UUID)"
+// @Success      200  {object}  object{meta=object{job_id=string,status=string,partial=bool},data=[]model.Offer,errors=[]string} "Данные по задаче"
+// @Failure      404  {object}  map[string]string "Задача с таким ID не найдена"
+// @Router       /api/v1/search/{id} [get]
 func (h *Handler) GetJob(c *gin.Context) {
 	id := c.Param("id")
 

@@ -20,3 +20,27 @@ type Offer struct {
 	PriceBreaks  []PriceBreak `json:"priceBreaks"`
 	Source       string       `json:"source"`
 }
+
+type SearchMeta struct {
+	JobID     string `json:"job_id"`
+	Status    string `json:"status"`
+	RequestID string `json:"request_id"`
+	Partial   bool   `json:"partial"`
+}
+
+type SearchResponse struct {
+	Meta SearchMeta `json:"meta"`
+	Data Offer      `json:"data"`
+}
+
+type GetJobMeta struct {
+	JobID   string `json:"job_id"`
+	Status  string `json:"status"`
+	Partial bool   `json:"partial"`
+}
+
+type GetJobResponse struct {
+	Meta   GetJobMeta `json:"meta"`
+	Data   Offer      `json:"data"`
+	Errors []string   `json:"errors"`
+}
