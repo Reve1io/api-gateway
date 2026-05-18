@@ -17,7 +17,7 @@ import (
 // @Success      200      {object}  object        "Успешный ответ от внешнего сервиса"
 // @Failure      400      {object}  map[string]string "Неверный формат исходного JSON"
 // @Failure      502      {object}  map[string]string "Ошибка шлюза (внешний сервис вернул ошибку)"
-// @Router       /api/v1/upload [post]
+// @Router       /upload [post]
 func (h *Handler) Upload(c *gin.Context) {
 
 	var payload interface{}
