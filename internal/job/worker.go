@@ -115,7 +115,7 @@ func (w *Worker) process(jobID string) {
 			_ = w.cache.Set(
 				key,
 				offers,
-				30*time.Minute,
+				12*time.Hour,
 			)
 		}
 	}
