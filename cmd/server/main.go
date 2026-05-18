@@ -28,7 +28,7 @@ import (
 // @description     This service represents: a single entry point for the system to discover components, a service request orchestrator, an authorization level and access policy, an aggregator and response normalizer.
 // @termsOfService  http://swagger.io
 
-// @host      localhost:5006
+// @host      192.168.0.16:5006
 // @BasePath  /api/v1
 
 // @securityDefinitions.apikey ApiKeyAuth

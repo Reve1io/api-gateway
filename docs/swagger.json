@@ -7,7 +7,7 @@
         "contact": {},
         "version": "1.0"
     },
-    "host": "localhost:5006",
+    "host": "192.168.0.16:5006",
     "basePath": "/api/v1",
     "paths": {
         "/api/v1/search/part": {

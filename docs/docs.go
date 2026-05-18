@@ -322,7 +322,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:5006",
+	Host:             "192.168.0.16:5006",
 	BasePath:         "/api/v1",
 	Schemes:          []string{},
 	Title:            "Swagger API Pricehub Gateway",

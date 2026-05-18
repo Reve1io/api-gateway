@@ -45,7 +45,7 @@ definitions:
       quantity:
         type: integer
     type: object
-host: localhost:5006
+host: 192.168.0.16:5006
 info:
   contact: {}
   description: 'This service represents: a single entry point for the system to discover
