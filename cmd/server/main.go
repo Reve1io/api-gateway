@@ -84,8 +84,8 @@ func main() {
 	api := r.Group("/api/v1")
 	{
 		api.POST("/search/part", auth.RequireRoles("manager", "admin"), h.SearchPart)
-		api.GET("/api/v1/search/:id", auth.RequireRoles("manager"), h.GetJob)
-		api.POST("/api/v1/upload", auth.RequireRoles("admin"), h.Upload)
+		api.GET("/search/:id", auth.RequireRoles("manager"), h.GetJob)
+		api.POST("/upload", auth.RequireRoles("admin"), h.Upload)
 	}
 
 	logger.L.Info("Server starting",
