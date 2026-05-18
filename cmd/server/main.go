@@ -81,10 +81,12 @@ func main() {
 
 	r.Use(auth.JWT(cfg.JWTSecret))
 
-	r.POST("/api/v1/search/part", auth.RequireRoles("manager", "admin"), h.SearchPart)
-	r.GET("/api/v1/search/:id", auth.RequireRoles("manager"), h.GetJob)
-
-	r.POST("/api/v1/upload", auth.RequireRoles("admin"), h.Upload)
+	api := r.Group("/api/v1")
+	{
+		api.POST("/api/v1/search/part", auth.RequireRoles("manager", "admin"), h.SearchPart)
+		api.GET("/api/v1/search/:id", auth.RequireRoles("manager"), h.GetJob)
+		api.POST("/api/v1/upload", auth.RequireRoles("admin"), h.Upload)
+	}
 
 	logger.L.Info("Server starting",
 		zap.String("port", cfg.ServerPort),
