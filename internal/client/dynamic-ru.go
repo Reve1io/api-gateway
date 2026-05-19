@@ -17,7 +17,7 @@ type DynamicClient struct {
 func NewDynamicClient(cfg config.Config) *DynamicClient {
 
 	return &DynamicClient{
-		client: NewClient(20 * time.Second),
+		client: NewClient(30 * time.Second),
 		url:    cfg.DynamicURL + "/api/v1/ru/process",
 	}
 }

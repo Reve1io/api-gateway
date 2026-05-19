@@ -68,7 +68,7 @@ func main() {
 		redisCache,
 	)
 
-	go worker.Start()
+	go worker.Start(10)
 
 	h := handler.NewHandler(orch, jobService, uploadClient)
 
@@ -84,7 +84,7 @@ func main() {
 	api := r.Group("/api/v1")
 	{
 		api.POST("/search/part", auth.RequireRoles("manager", "admin"), h.SearchPart)
-		api.GET("/search/:id", auth.RequireRoles("manager"), h.GetJob)
+		api.GET("/search/:id", auth.RequireRoles("manager", "admin"), h.GetJob)
 		api.POST("/upload", auth.RequireRoles("admin"), h.Upload)
 	}
 

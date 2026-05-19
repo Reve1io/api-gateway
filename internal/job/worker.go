@@ -35,14 +35,26 @@ func NewWorker(
 	}
 }
 
-func (w *Worker) Start() {
+func (w *Worker) Start(workers int) {
+	jobs := make(chan string, workers)
+
+	for i := 0; i < workers; i++ {
+		go w.workerLoop(jobs)
+	}
+
 	for {
 		jobID, err := w.queue.Pop()
 		if err != nil {
 			continue
 		}
 
-		go w.process(jobID)
+		jobs <- jobID
+	}
+}
+
+func (w *Worker) workerLoop(jobs chan string) {
+	for jobID := range jobs {
+		w.process(jobID)
 	}
 }
 

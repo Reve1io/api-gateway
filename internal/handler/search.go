@@ -56,31 +56,31 @@ func (h *Handler) SearchPart(c *gin.Context) {
 
 	res, missed, partial := h.orch.Search(c.Request.Context(), req.Items)
 
-	var jobID string
+	var (
+		jobID     string
+		jobStatus string = "completed"
+	)
 
 	if len(missed) > 0 {
 		job, err := h.jobs.Create(missed, res)
+		if err != nil {
+			c.JSON(500, gin.H{"error": err.Error()})
+			return
+		}
+
+		jobID = job.ID
+		jobStatus = string(job.Status)
 
 		logger.L.Info("Job created",
-			zap.Any("job id", jobID),
-			zap.Any("items count in job", len(missed)),
+			zap.String("job_id", job.ID),
+			zap.Int("items_count", len(missed)),
 		)
-
-		if err == nil {
-			jobID = job.ID
-		}
-	}
-
-	job, err := h.jobs.Create(req.Items, res)
-	if err != nil {
-		c.JSON(500, gin.H{"error": err.Error()})
-		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"meta": gin.H{
 			"job_id":     jobID,
-			"status":     job.Status,
+			"status":     jobStatus,
 			"request_id": uuid.NewString(),
 			"partial":    partial,
 		},
@@ -88,9 +88,9 @@ func (h *Handler) SearchPart(c *gin.Context) {
 	})
 
 	logger.L.Info("response partial returned",
-		zap.Any("job_id", job.ID),
-		zap.Any("offers_count", len(job.Data)),
-		zap.Any("partial", job.Partial),
+		zap.Any("job_id", jobID),
+		zap.Any("offers_count", len(res)),
+		zap.Any("partial", partial),
 	)
 }
 
